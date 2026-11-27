@@ -70,8 +70,9 @@ api.interceptors.response.use(
       localStorage.removeItem('user');
       localStorage.removeItem('securebank_token');
       localStorage.removeItem('securebank_user');
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login?expired=1';
+      const currentRoute = window.location.hash.replace(/^#/, '') || '/';
+      if (!currentRoute.startsWith('/login')) {
+        window.location.hash = '/login?expired=1';
       }
     }
     return Promise.reject(error);

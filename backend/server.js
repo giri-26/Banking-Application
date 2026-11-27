@@ -19,6 +19,15 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
+const allowedCorsOrigins = new Set([
+  ...(process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  'https://giri-26.github.io',
+  'https://banking-application-app.onrender.com',
+  'http://localhost:5173',
+]);
 
 // Security HTTP headers
 app.use(helmet());
@@ -26,7 +35,9 @@ app.use(helmet());
 // CORS configuration
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    origin(origin, callback) {
+      callback(null, !origin || allowedCorsOrigins.has(origin));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

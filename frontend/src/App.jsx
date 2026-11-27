@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NetworkProvider } from './context/NetworkContext';
 import { useAuth } from './hooks/useAuth';
@@ -36,7 +36,7 @@ export default function App() {
   return (
     <AuthProvider>
       <NetworkProvider>
-        <BrowserRouter>
+        <HashRouter>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -52,7 +52,7 @@ export default function App() {
             <Route path="/admin" element={<ProtectedRoute requiredRole="ADMIN"><AdminDashboardPage /></ProtectedRoute>} />
             <Route path="*" element={<RootRedirect />} />
           </Routes>
-        </BrowserRouter>
+        </HashRouter>
       </NetworkProvider>
     </AuthProvider>
   );
