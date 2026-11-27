@@ -1,0 +1,74 @@
+/**
+ * Formal Definition of the Transaction Deterministic Finite Automaton (DFA)
+ * M = (Q, Σ, δ, q0, F)
+ */
+
+const STATES = Object.freeze({
+  INITIATED: 'INITIATED',
+  VALIDATING: 'VALIDATING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  COMPLETED: 'COMPLETED',
+});
+
+const ALPHABET = Object.freeze({
+  VALID_INPUT: 'VALID_INPUT',
+  INVALID_INPUT: 'INVALID_INPUT',
+  SUFFICIENT_BALANCE: 'SUFFICIENT_BALANCE',
+  INSUFFICIENT_BALANCE: 'INSUFFICIENT_BALANCE',
+  CONFIRM: 'CONFIRM',
+  EXECUTION_SUCCESS: 'EXECUTION_SUCCESS',
+  EXECUTION_FAILURE: 'EXECUTION_FAILURE',
+});
+
+const INITIAL_STATE = STATES.INITIATED;
+
+const FINAL_STATES = Object.freeze(new Set([STATES.COMPLETED, STATES.REJECTED]));
+
+const ACCEPTING_STATE = STATES.COMPLETED;
+const REJECTING_STATE = STATES.REJECTED;
+
+/**
+ * Deterministic Transition Function δ: Q × Σ → Q
+ * Only explicitly defined transitions are permitted.
+ * Terminal states (COMPLETED, REJECTED) have no outgoing transitions.
+ */
+const TRANSITION_TABLE = Object.freeze({
+  [STATES.INITIATED]: Object.freeze({
+    [ALPHABET.VALID_INPUT]: STATES.VALIDATING,
+    [ALPHABET.INVALID_INPUT]: STATES.REJECTED,
+  }),
+  [STATES.VALIDATING]: Object.freeze({
+    [ALPHABET.SUFFICIENT_BALANCE]: STATES.APPROVED,
+    [ALPHABET.INSUFFICIENT_BALANCE]: STATES.REJECTED,
+  }),
+  [STATES.APPROVED]: Object.freeze({
+    [ALPHABET.CONFIRM]: STATES.APPROVED,
+    [ALPHABET.EXECUTION_SUCCESS]: STATES.COMPLETED,
+    [ALPHABET.EXECUTION_FAILURE]: STATES.REJECTED,
+  }),
+  [STATES.REJECTED]: Object.freeze({}),
+  [STATES.COMPLETED]: Object.freeze({}),
+});
+
+const FORMAL_DEFINITION = Object.freeze({
+  tuple: 'M = (Q, Σ, δ, q0, F)',
+  Q: Object.values(STATES),
+  Sigma: Object.values(ALPHABET),
+  q0: INITIAL_STATE,
+  F: Array.from(FINAL_STATES),
+  acceptingState: ACCEPTING_STATE,
+  rejectingState: REJECTING_STATE,
+  delta: TRANSITION_TABLE,
+});
+
+module.exports = {
+  STATES,
+  ALPHABET,
+  INITIAL_STATE,
+  FINAL_STATES,
+  ACCEPTING_STATE,
+  REJECTING_STATE,
+  TRANSITION_TABLE,
+  FORMAL_DEFINITION,
+};
